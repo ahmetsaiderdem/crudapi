@@ -1,5 +1,6 @@
 package com.example.crudapi.domain;
 
+import com.example.crudapi.api.DuplicateEmailException;
 import com.example.crudapi.api.NotFoundException;
 import com.example.crudapi.api.dto.UserDtos;
 import org.springframework.dao.DuplicateKeyException;
@@ -93,6 +94,35 @@ public class UserService {
         return new UserDtos.PagedUsersResponse(items,limit,offset,total);
     }
 
+    public UserDtos.UserRespone patch(long id, UserDtos.UserPatchRequest req){
+
+        repo.findById(id).orElseThrow(() -> new NotFoundException("User not found: " + id));
+
+        boolean hasAny =
+                req.firstName()!=null ||
+                req.lastName()!=null ||
+                req.email()!=null ||
+                req.phone() != null;
+
+        if (!hasAny){
+            throw new IllegalArgumentException("No fields provided patch");
+        }
+
+        try {
+            int affected=repo.patchUpdate(id, req.firstName(),req.lastName(), req.email(), req.phone());
+            if (affected==0){
+                throw new NotFoundException("User not found: " +id);
+            }
+
+            User updated=repo.findById(id)
+                    .orElseThrow(() -> new NotFoundException("User not found after patch (unexpected): "+id) );
+
+            return toResponse(updated);
+        }catch (DuplicateKeyException e){
+            throw new DuplicateEmailException("Email already exists");
+        }
+    }
+
     private UserDtos.UserRespone toResponse(User u){
         return new UserDtos.UserRespone(
                 u.id(),
@@ -104,4 +134,6 @@ public class UserService {
                 u.updateAt()
         );
     }
+
+
 }

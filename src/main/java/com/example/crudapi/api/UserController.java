@@ -57,6 +57,13 @@ public class UserController {
         service.delete(id);
     }
 
+    @PatchMapping("/{id}")
+    public UserDtos.UserRespone patch(
+            @PathVariable long id,
+            @RequestBody UserDtos.UserPatchRequest req
+            ){
+        return service.patch(id,req);
+    }
 
 
 }

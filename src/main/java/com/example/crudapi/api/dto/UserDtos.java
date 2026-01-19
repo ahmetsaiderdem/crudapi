@@ -37,4 +37,11 @@ public class UserDtos {
             int offset,
             long total
     ){}
+
+    public record UserPatchRequest(
+            String firstName,
+            String lastName,
+            String email,
+            String phone
+    ){}
 }

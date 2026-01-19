@@ -22,6 +22,12 @@ public class GlobalExceptionHandler {
         return Map.of("error", "DUPLICATE_EMAIL", "message", e.getMessage());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String,Object> badRequest(IllegalArgumentException e){
+        return Map.of("error","BAD_REQUEST","message",e.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> validation(MethodArgumentNotValidException e) {
